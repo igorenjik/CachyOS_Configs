@@ -1,0 +1,10 @@
+This project builds and distributes a modified version of the Linux kernel
+source file sound/soc/amd/yc/acp6x-mach.c, which is licensed GPL-2.0+.
+Accordingly, this project is licensed under the GNU General Public License,
+version 2 (or, at your option, any later version).
+
+The kernel source files themselves are NOT redistributed in this repository;
+they are downloaded at install time from the official Linux source tree at
+https://github.com/torvalds/linux and remain under their original license.
+
+See https://www.gnu.org/licenses/old-licenses/gpl-2.0.html for the full text.
