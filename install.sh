@@ -67,7 +67,10 @@ c_info "Плата: vendor='${BV}'  name='${BN}'  (match по ${MATCH_KEY})"
 c_info "Установка зависимостей…"
 KREL="$(uname -r)"
 if [ ! -d "/lib/modules/${KREL}/build" ]; then
-  if command -v pacman >/dev/null 2>&1; then
+  # Fedora kernels need dnf even when pacman exists (distrobox/arch-chroot hybrids).
+  if [[ "$KREL" == *".fc"* ]] || grep -qiE '^ID=(fedora|rhel|centos|rocky|alma)' /etc/os-release 2>/dev/null; then
+    dnf install -y dkms kernel-devel kernel-headers gcc make
+  elif command -v pacman >/dev/null 2>&1; then
     flavor="${KREL#*-}"; flavor="${flavor#*-}"   # best-effort flavor strip
     hdr="linux-headers"
     case "$KREL" in
@@ -76,7 +79,7 @@ if [ ! -d "/lib/modules/${KREL}/build" ]; then
       *-lts)       hdr="linux-lts-headers";;
       *-zen)       hdr="linux-zen-headers";;
     esac
-    pacman -S --needed --noconfirm dkms base-devel "$hdr"
+    pacman -Sy --needed --noconfirm dkms base-devel "$hdr"
   elif command -v apt >/dev/null 2>&1; then
     apt update && apt install -y dkms build-essential "linux-headers-${KREL}"
   elif command -v dnf >/dev/null 2>&1; then
@@ -84,6 +87,7 @@ if [ ! -d "/lib/modules/${KREL}/build" ]; then
   else
     c_err "не распознан пакетный менеджер — поставь вручную: dkms, build tools, kernel headers."; exit 1
   fi
+  [ -d "/lib/modules/${KREL}/build" ] || { c_err "headers для ${KREL} нет после установки (обычно: загрузись в новейшее установленное ядро и повтори)."; exit 1; }
 else
   command -v dkms >/dev/null 2>&1 || { c_err "нет dkms — поставь пакет dkms."; exit 1; }
 fi
